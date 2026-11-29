@@ -1,0 +1,7 @@
+{
+  "name": "mc",
+  "display_name": "Minecraft (internal)",
+  "description": "Internal session adapter for the Minecraft owner monitor. Not a chat platform: inbound lines come from the server log, outbound chains are delivered with RCON tellraw.",
+  "version": "0.1.0",
+  "author": "skyzhishui"
+}

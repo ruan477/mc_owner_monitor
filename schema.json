@@ -1,0 +1,621 @@
+{
+  "owner_mode": {
+    "type": "string",
+    "name": "服主权限来源",
+    "default": "framework",
+    "hint": "framework：当前会话和发送者个人会话均须有本机文件或命令权限。custom：使用owner_ids。游戏名/群角色均不授予操作权限。",
+    "options": [
+      "framework",
+      "custom"
+    ],
+    "locales": {
+      "zh": {
+        "name": "服主权限来源",
+        "hint": "framework：当前会话和发送者个人会话均须有本机文件或命令权限。custom：使用owner_ids。游戏名/群角色均不授予操作权限。"
+      },
+      "en": {
+        "name": "Owner permission source",
+        "hint": "framework requires both session and sender permissions; custom uses owner_ids. Player names never grant operations."
+      }
+    }
+  },
+  "act_scope": {
+    "type": "string",
+    "name": "发言策略",
+    "default": "whitelist",
+    "hint": "所有主动发言一律要求act_whitelist；旧all值迁移为whitelist。",
+    "options": [
+      "whitelist"
+    ],
+    "locales": {
+      "zh": {
+        "name": "发言策略",
+        "hint": "所有主动发言一律要求act_whitelist；旧all值迁移为whitelist。"
+      },
+      "en": {
+        "name": "Speaking policy",
+        "hint": "All outgoing messages require act_whitelist. Legacy all values become whitelist."
+      }
+    }
+  },
+  "act_whitelist": {
+    "type": "multi_select",
+    "name": "允许发言会话",
+    "default": [],
+    "hint": "",
+    "source": "session",
+    "allow_custom": false,
+    "locales": {
+      "zh": {
+        "name": "允许发言会话",
+        "hint": ""
+      },
+      "en": {
+        "name": "Allowed speaking sessions",
+        "hint": ""
+      }
+    }
+  },
+  "owner_ids": {
+    "type": "list",
+    "name": "自定义服主用户ID",
+    "default": [],
+    "hint": "",
+    "locales": {
+      "zh": {
+        "name": "自定义服主用户ID",
+        "hint": ""
+      },
+      "en": {
+        "name": "Owner user IDs",
+        "hint": ""
+      }
+    }
+  },
+  "owner_names": {
+    "type": "list",
+    "name": "服主游戏名/别名",
+    "default": [],
+    "hint": "配置后立即认识这些游戏名；仅允许其聊天触发回话，绝不授予服务器操作权限。",
+    "locales": {
+      "zh": {
+        "name": "服主游戏名/别名",
+        "hint": "配置后立即认识这些游戏名；仅允许其聊天触发回话，绝不授予服务器操作权限。"
+      },
+      "en": {
+        "name": "Owner player names / aliases",
+        "hint": "Only these names can wake game replies; names never grant server operation permissions."
+      }
+    }
+  },
+  "enabled": {
+    "type": "switch",
+    "name": "总开关",
+    "default": true,
+    "hint": "自定义页面保存会由框架自动重载插件；源码更新需手动重载插件，无需重启Kira或MC。",
+    "locales": {
+      "zh": {
+        "name": "总开关",
+        "hint": "自定义页面保存会由框架自动重载插件；源码更新需手动重载插件，无需重启Kira或MC。"
+      },
+      "en": {
+        "name": "Enabled",
+        "hint": "Saving settings reloads the plugin through the framework. Source updates require a manual plugin reload."
+      }
+    }
+  },
+  "log_path": {
+    "type": "string",
+    "name": "日志路径（相对Kira工作目录或绝对路径）",
+    "default": "logs/latest.log",
+    "hint": "",
+    "locales": {
+      "zh": {
+        "name": "日志路径（相对Kira工作目录或绝对路径）",
+        "hint": ""
+      },
+      "en": {
+        "name": "Server log path",
+        "hint": ""
+      }
+    }
+  },
+  "inject_scope": {
+    "type": "string",
+    "name": "观测注入范围",
+    "default": "all",
+    "hint": "沿用MVP：whitelist列表为空时仍注入全部。",
+    "options": [
+      "all",
+      "whitelist"
+    ],
+    "locales": {
+      "zh": {
+        "name": "观测注入范围",
+        "hint": "沿用MVP：whitelist列表为空时仍注入全部。"
+      },
+      "en": {
+        "name": "Observation scope",
+        "hint": "With whitelist selected, an empty observation whitelist still includes all sessions."
+      }
+    }
+  },
+  "inject_whitelist": {
+    "type": "multi_select",
+    "name": "观测注入会话",
+    "default": [],
+    "hint": "",
+    "source": "session",
+    "allow_custom": false,
+    "locales": {
+      "zh": {
+        "name": "观测注入会话",
+        "hint": ""
+      },
+      "en": {
+        "name": "Observation sessions",
+        "hint": ""
+      }
+    }
+  },
+  "alert_sessions": {
+    "type": "multi_select",
+    "name": "告警目标会话",
+    "default": [],
+    "hint": "兼容旧配置；服务器告警现在只唤醒 mc:gm:server，必须将该会话加入发言白名单。",
+    "source": "session",
+    "allow_custom": false,
+    "locales": {
+      "zh": {
+        "name": "告警目标会话",
+        "hint": "兼容旧配置；服务器告警现在只唤醒 mc:gm:server，必须将该会话加入发言白名单。"
+      },
+      "en": {
+        "name": "Legacy alert sessions",
+        "hint": "Legacy field. Server alerts now wake mc:gm:server, which must be whitelisted."
+      }
+    }
+  },
+  "reply_sessions": {
+    "type": "multi_select",
+    "name": "游戏唤醒回话目标会话",
+    "default": [],
+    "hint": "同时须在发言白名单；空列表关闭游戏回话。RCON回话成功后同步到这些会话。",
+    "source": "session",
+    "allow_custom": false,
+    "locales": {
+      "zh": {
+        "name": "游戏唤醒回话目标会话",
+        "hint": "同时须在发言白名单；空列表关闭游戏回话。RCON回话成功后同步到这些会话。"
+      },
+      "en": {
+        "name": "Reply sessions",
+        "hint": "Also requires act_whitelist. Empty disables game-triggered replies."
+      }
+    }
+  },
+  "tick_threshold_ms": {
+    "type": "integer",
+    "name": "Tick P1阈值（毫秒）",
+    "default": 3000,
+    "hint": "延迟大于等于此值时单次唤醒；低于此值按持续窗口累计。",
+    "minimum": 1000,
+    "maximum": 3600000,
+    "locales": {
+      "zh": {
+        "name": "Tick P1阈值（毫秒）",
+        "hint": "延迟大于等于此值时单次唤醒；低于此值按持续窗口累计。"
+      },
+      "en": {
+        "name": "P1 tick lag threshold (ms)",
+        "hint": "At or above this threshold, wake immediately. Lower lag requires the sustained window."
+      }
+    }
+  },
+  "snapshot_count": {
+    "type": "integer",
+    "name": "快照最多条数",
+    "default": 12,
+    "hint": "",
+    "minimum": 1,
+    "maximum": 12,
+    "locales": {
+      "zh": {
+        "name": "快照最多条数",
+        "hint": ""
+      },
+      "en": {
+        "name": "Maximum snapshot events",
+        "hint": ""
+      }
+    }
+  },
+  "snapshot_chars": {
+    "type": "integer",
+    "name": "快照字符上限",
+    "default": 2000,
+    "hint": "",
+    "minimum": 256,
+    "maximum": 2000,
+    "locales": {
+      "zh": {
+        "name": "快照字符上限",
+        "hint": ""
+      },
+      "en": {
+        "name": "Snapshot character limit",
+        "hint": ""
+      }
+    }
+  },
+  "alert_cooldown_minutes": {
+    "type": "integer",
+    "name": "告警冷却分钟",
+    "default": 5,
+    "hint": "",
+    "minimum": 1,
+    "maximum": 1440,
+    "locales": {
+      "zh": {
+        "name": "告警冷却分钟",
+        "hint": ""
+      },
+      "en": {
+        "name": "Alert cooldown (minutes)",
+        "hint": ""
+      }
+    }
+  },
+  "rcon_enabled": {
+    "type": "switch",
+    "name": "启用RCON",
+    "default": false,
+    "hint": "",
+    "locales": {
+      "zh": {
+        "name": "启用RCON",
+        "hint": ""
+      },
+      "en": {
+        "name": "Enable RCON",
+        "hint": ""
+      }
+    }
+  },
+  "rcon_host": {
+    "type": "string",
+    "name": "RCON主机",
+    "default": "127.0.0.1",
+    "hint": "",
+    "locales": {
+      "zh": {
+        "name": "RCON主机",
+        "hint": ""
+      },
+      "en": {
+        "name": "RCON host",
+        "hint": ""
+      }
+    }
+  },
+  "rcon_port": {
+    "type": "integer",
+    "name": "RCON端口",
+    "default": 25575,
+    "hint": "",
+    "minimum": 1,
+    "maximum": 65535,
+    "locales": {
+      "zh": {
+        "name": "RCON端口",
+        "hint": ""
+      },
+      "en": {
+        "name": "RCON port",
+        "hint": ""
+      }
+    }
+  },
+  "rcon_password": {
+    "type": "sensitive",
+    "name": "RCON密码",
+    "default": "",
+    "hint": "默认空；自定义设置页不回显，留空保留已有密码；清除需勾选专用选项。框架配置文件以明文保存，请保护文件。",
+    "locales": {
+      "zh": {
+        "name": "RCON密码",
+        "hint": "默认空；自定义设置页不回显，留空保留已有密码；清除需勾选专用选项。框架配置文件以明文保存，请保护文件。"
+      },
+      "en": {
+        "name": "RCON password",
+        "hint": "Never returned by this API. Leave blank to keep the saved password; use the dedicated checkbox to clear. Protect the framework configuration file."
+      }
+    }
+  },
+  "rcon_timeout": {
+    "type": "integer",
+    "name": "RCON超时秒数",
+    "default": 5,
+    "hint": "",
+    "minimum": 1,
+    "maximum": 30,
+    "locales": {
+      "zh": {
+        "name": "RCON超时秒数",
+        "hint": ""
+      },
+      "en": {
+        "name": "RCON timeout (seconds)",
+        "hint": ""
+      }
+    }
+  },
+  "reply_target": {
+    "type": "string",
+    "name": "游戏回话方式",
+    "default": "player",
+    "hint": "player：只回发给叫你的人（tellraw <玩家名>）；all：全服广播（tellraw @a）。玩家名不合法时自动退回全服。",
+    "options": [
+      "player",
+      "all"
+    ],
+    "locales": {
+      "zh": {
+        "name": "游戏回话方式",
+        "hint": "player：只回发给叫你的人（tellraw <玩家名>）；all：全服广播（tellraw @a）。玩家名不合法时自动退回全服。"
+      },
+      "en": {
+        "name": "In-game reply target",
+        "hint": "player sends tellraw to the player; all broadcasts to @a. Invalid player names fall back to broadcast."
+      }
+    }
+  },
+  "chat_history_count": {
+    "type": "integer",
+    "name": "最近聊天原文条数",
+    "default": 8,
+    "hint": "注入上下文的最近服务器聊天条数，0=关闭。只占告警之后的剩余空间，不会挤掉P0/P1告警；死亡仍只计数。",
+    "minimum": 0,
+    "maximum": 50,
+    "locales": {
+      "zh": {
+        "name": "最近聊天原文条数",
+        "hint": "注入上下文的最近服务器聊天条数，0=关闭。只占告警之后的剩余空间，不会挤掉P0/P1告警；死亡仍只计数。"
+      },
+      "en": {
+        "name": "Recent chat lines",
+        "hint": "0 disables recent chat. Alerts have priority within the snapshot size limit."
+      }
+    }
+  },
+  "wake_keywords": {
+    "type": "list",
+    "name": "游戏唤醒词",
+    "default": [
+      "@纺希",
+      "纺希",
+      "bot"
+    ],
+    "hint": "",
+    "locales": {
+      "zh": {
+        "name": "游戏唤醒词",
+        "hint": ""
+      },
+      "en": {
+        "name": "Wake words",
+        "hint": ""
+      }
+    }
+  },
+  "proactive_rate": {
+    "type": "integer",
+    "name": "无唤醒词时主动回话概率（%）",
+    "default": 0,
+    "hint": "",
+    "minimum": 0,
+    "maximum": 100,
+    "locales": {
+      "zh": {
+        "name": "无唤醒词时主动回话概率（%）",
+        "hint": ""
+      },
+      "en": {
+        "name": "Proactive reply probability (%)",
+        "hint": ""
+      }
+    }
+  },
+  "player_identities": {
+    "type": "list",
+    "name": "玩家身份映射",
+    "default": [],
+    "hint": "每行 `游戏名=QQ号`，如 `Steve=10001`。映射后游戏内对话记在同一个人身上，与 QQ 记忆完全互通；`*=QQ号` 是所有玩家的默认身份。",
+    "locales": {
+      "zh": {
+        "name": "玩家身份映射",
+        "hint": "每行 `游戏名=QQ号`，如 `Steve=10001`。映射后游戏内对话记在同一个人身上，与 QQ 记忆完全互通；`*=QQ号` 是所有玩家的默认身份。"
+      },
+      "en": {
+        "name": "Player identity mappings",
+        "hint": "One PlayerName=UserID per line, e.g. Steve=10001. *=UserID provides a fallback."
+      }
+    }
+  },
+  "default_identity": {
+    "type": "string",
+    "name": "默认身份",
+    "default": "",
+    "hint": "没有显式映射时使用的平台用户 ID；留空保留 mc:游戏名 身份。",
+    "locales": {
+      "zh": {
+        "name": "默认身份",
+        "hint": "没有显式映射时使用的平台用户 ID；留空保留 mc:游戏名 身份。"
+      },
+      "en": {
+        "name": "Default user identity",
+        "hint": "User ID for unmapped players; blank preserves the mc:PlayerName identity."
+      }
+    }
+  },
+  "mirror_to_game": {
+    "type": "switch",
+    "name": "回复送进游戏",
+    "default": true,
+    "hint": "开启后 AI 在 mc 会话里的回复用 tellraw 送到游戏；关闭则只在会话里留痕。",
+    "locales": {
+      "zh": {
+        "name": "回复送进游戏",
+        "hint": "开启后 AI 在 mc 会话里的回复用 tellraw 送到游戏；关闭则只在会话里留痕。"
+      },
+      "en": {
+        "name": "Mirror replies to game",
+        "hint": "Send AI replies in the MC session to the game using tellraw."
+      }
+    }
+  },
+  "log_encoding": {
+    "type": "string",
+    "name": "日志编码",
+    "default": "auto",
+    "hint": "auto：逐行自动识别（UTF-8，失败再按 GBK）。Java 18+ 的服写 UTF-8；Java 17 及以下在中文 Windows 写 GBK。日文 Windows 的 Shift_JIS 与 GBK 无法自动区分，需手动选 cp932。",
+    "options": [
+      "auto",
+      "utf-8",
+      "cp936",
+      "cp932"
+    ],
+    "locales": {
+      "zh": {
+        "name": "日志编码",
+        "hint": "auto：逐行自动识别（UTF-8，失败再按 GBK）。Java 18+ 的服写 UTF-8；Java 17 及以下在中文 Windows 写 GBK。日文 Windows 的 Shift_JIS 与 GBK 无法自动区分，需手动选 cp932。"
+      },
+      "en": {
+        "name": "Log encoding",
+        "hint": "auto tries UTF-8 then GBK. Select cp932 explicitly for Japanese Shift_JIS logs."
+      }
+    }
+  },
+  "reply_prefix": {
+    "type": "string",
+    "name": "回话名字",
+    "default": "纺希",
+    "hint": "游戏里显示为 <名字> 回复内容，例如 <纺希> 在呢。留空回落到 纺希。",
+    "locales": {
+      "zh": {
+        "name": "回话名字",
+        "hint": "游戏里显示为 <名字> 回复内容，例如 <纺希> 在呢。留空回落到 纺希。"
+      },
+      "en": {
+        "name": "Reply speaker name",
+        "hint": "Displayed as <name> reply. Blank falls back to 纺希."
+      }
+    }
+  },
+  "alert_repeat_hits": {
+    "type": "integer",
+    "name": "低于P1阈值的卡顿重复次数",
+    "default": 2,
+    "minimum": 1,
+    "maximum": 20,
+    "hint": "低阈值持续窗口最少命中次数；达到次数也必须等满窗口时长，不提前唤醒。",
+    "locales": {
+      "zh": {
+        "name": "低于P1阈值的卡顿重复次数",
+        "hint": "低阈值持续窗口最少命中次数；达到次数也必须等满窗口时长，不提前唤醒。"
+      },
+      "en": {
+        "name": "Repeated lag hit count",
+        "hint": "Minimum hits for lower-priority lag; the full sustained window must also elapse."
+      }
+    }
+  },
+  "alert_repeat_window_seconds": {
+    "type": "integer",
+    "name": "卡顿重复窗口秒数",
+    "default": 60,
+    "minimum": 1,
+    "maximum": 600,
+    "hint": "低阈值卡顿至少持续此秒数才唤醒；相邻卡顿间隔超过此值则重新累计。",
+    "locales": {
+      "zh": {
+        "name": "卡顿重复窗口秒数",
+        "hint": "低阈值卡顿至少持续此秒数才唤醒；相邻卡顿间隔超过此值则重新累计。"
+      },
+      "en": {
+        "name": "Repeated lag window (seconds)",
+        "hint": "Required duration of sustained lower-priority lag; longer gaps reset the window."
+      }
+    }
+  },
+  "alert_turn_timeout_seconds": {
+    "type": "integer",
+    "name": "AI turn完成等待秒数",
+    "default": 120,
+    "minimum": 10,
+    "maximum": 600,
+    "locales": {
+      "zh": {
+        "name": "AI turn完成等待秒数",
+        "hint": ""
+      },
+      "en": {
+        "name": "AI turn timeout (seconds)",
+        "hint": ""
+      }
+    }
+  },
+  "alert_event_types": {
+    "type": "list",
+    "name": "立即唤醒事件类型",
+    "default": [
+      "tick_lag",
+      "crash",
+      "error"
+    ],
+    "hint": "支持 tick_lag/crash/error/warning/join/leave/backup_start/backup_done/recovered；空列表关闭。每类独立冷却。",
+    "locales": {
+      "zh": {
+        "name": "立即唤醒事件类型",
+        "hint": "支持 tick_lag/crash/error/warning/join/leave/backup_start/backup_done/recovered；空列表关闭。每类独立冷却。"
+      },
+      "en": {
+        "name": "Alert event types",
+        "hint": "tick_lag/crash/error/warning/join/leave/backup_start/backup_done/recovered. Empty disables wakes. Independent cooldowns."
+      }
+    }
+  },
+  "alert_report_prompt": {
+    "type": "string",
+    "name": "告警强制上报提示语",
+    "default": "收到本告警后必须立即向已配置的服主报告，不允许自行沉默或延后。请简要说明事件类型、发生时间、落后毫秒/ticks、在线玩家数；未知数据明确标注未知。报告必须通过正常回复通道发出，同时镜像到游戏内。",
+    "hint": "仅已触发告警使用；安全禁止条款始终保留。空白恢复默认。",
+    "multiline": true,
+    "locales": {
+      "zh": {
+        "name": "告警强制上报提示语",
+        "hint": "仅已触发告警使用；安全禁止条款始终保留。空白恢复默认。"
+      },
+      "en": {
+        "name": "Alert reporting prompt",
+        "hint": "Used for triggered alerts; safety restrictions remain. Blank restores the default."
+      }
+    }
+  },
+  "owner_report_session": {
+    "type": "string",
+    "name": "服主报告会话",
+    "default": "",
+    "hint": "完整 SID，如 qq:dm:10001；必须同时加入 reply_sessions 和 act_whitelist。留空关闭私聊报告。",
+    "locales": {
+      "zh": {
+        "name": "服主报告会话",
+        "hint": "完整 SID，如 qq:dm:10001；必须同时加入 reply_sessions 和 act_whitelist。留空关闭私聊报告。"
+      },
+      "en": {
+        "name": "Owner report session",
+        "hint": "Full SID, e.g. qq:dm:10001; must appear in both reply_sessions and act_whitelist. Blank disables direct owner reports."
+      }
+    }
+  }
+}
