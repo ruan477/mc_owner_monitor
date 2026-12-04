@@ -46,6 +46,15 @@ class LogTailer:
         except (OSError, ValueError, TypeError, KeyError):
             pass
 
+    def start_at_end(self):
+        """Explicit runtime cold-start boundary: ignore lines written while stopped."""
+        self.identity = None
+        self.pending = b""
+        try:
+            self.poll()
+        except FileNotFoundError:
+            pass
+
     @staticmethod
     def _fingerprint(handle, offset):
         handle.seek(max(0, offset - 128))

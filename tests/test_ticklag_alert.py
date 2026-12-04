@@ -63,25 +63,15 @@ class TickLagAlertTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(await manager.consider(event, 30))
 
 
-    async def test_repeated_2s_stall_pages_after_full_window(self):
-        # Below-threshold ticks remain observations even after repeated hits.
-        line = ("[10:58:52] [Server thread/WARN]: Can't keep up! Is the server overloaded? "
-                "Running 2003ms or 40 ticks behind")
-        event = E.parse_line(line, tick_threshold=3000)
-        self.assertEqual(event.priority, 2)
-        sent = []
-
-        async def publish(sid, text):
-            sent.append((sid, text))
-
-        manager = A.AlertManager(publish, ["webchat:dm:admin"], cooldown=300,
-                                 can_act=lambda sid: True)
-        self.assertFalse(await manager.consider(event, 0))
-        for now in (20, 40, 59):
+    async def test_repeated_2s_stall_is_always_silent(self):
+        from unittest.mock import AsyncMock
+        publish = AsyncMock()
+        manager = A.AlertManager(publish, ["mc:gm:server"], can_act=lambda sid: True)
+        event = E.parse_line(STALL.replace('12504', '2043'))
+        for now in (0, 20, 40, 60, 300, 600):
             self.assertFalse(await manager.consider(event, now))
-        self.assertTrue(await manager.consider(event, 60))
-        self.assertFalse(await manager.consider(event, 61))
-        self.assertEqual(len(sent), 1)
+        publish.assert_not_awaited()
+
 
     async def test_plain_p2_warning_still_silent(self):
         sent = []

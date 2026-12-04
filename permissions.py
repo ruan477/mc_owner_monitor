@@ -92,11 +92,35 @@ class Permissions:
             pass
         return False
 
+    def _mc_owner_message(self, message, user_id):
+        """Require an explicit owner-name mapping; fallback identities grant nothing."""
+        from .mc_session import identity_map
+        extra = getattr(message, "extra", None) or {}
+        player = extra.get("mc_player")
+        names = {name.casefold() for name in permission_defaults(self.config)["owner_names"]}
+        return (isinstance(player, str) and player.casefold() in names
+                and not extra.get("mc_monitor_id")
+                and identity_map(self.config).get(player.casefold()) == user_id
+                and str(getattr(getattr(message, "sender", None), "user_id", "")) == user_id)
+
     def is_owner(self, user_id, event=None):
         parts = self._trusted_sid(user_id, event)
         if parts is None:
             return False
         cfg = permission_defaults(self.config)
+        if parts[0] == "mc":
+            from .mc_session import SID
+            # Never borrow another MC session or a participant in a mixed batch.
+            messages = getattr(event, "messages", None) or []
+            if any(str(getattr(getattr(m, "sender", None), "user_id", "")) != user_id
+                   for m in messages):
+                return False
+            if not messages:
+                message = getattr(event, "message", None)
+                messages = [message] if message is not None else []
+            return (event_sid(event) == SID and bool(cfg["owner_ids"])
+                    and user_id in cfg["owner_ids"] and bool(messages)
+                    and all(self._mc_owner_message(m, user_id) for m in messages))
         if cfg["owner_mode"] == "custom":
             return user_id in cfg["owner_ids"]
         # Check both the current session and the sender's personal SID. A group
@@ -109,6 +133,15 @@ class Permissions:
 
     def can_operate(self, user_id, sid, event=None):
         return event_sid(event) == sid and self.can_act(sid) and self.is_owner(user_id, event)
+
+    def mc_allowed_tools(self, event):
+        """Single policy for both MC tool advertisement and execution interception."""
+        allowed = {"mc_status", "mc_recent_events", "session_send"}
+        from .mc_session import SID
+        user_id = str(getattr(event_sender(event), "user_id", ""))
+        if event_sid(event) == SID and self.can_operate(user_id, SID, event):
+            allowed.add("mc_rcon_exec")
+        return allowed
 
     def require(self, user_id, sid, action, event=None):
         allowed = self.can_operate(user_id, sid, event)

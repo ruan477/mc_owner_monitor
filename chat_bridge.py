@@ -1,4 +1,4 @@
-"""Bounded, owner-name-scoped Minecraft dialogue; player text is never a command."""
+"""Bounded Minecraft dialogue independent of operator identity; player text is never a command."""
 import asyncio
 import hashlib
 import json
@@ -64,7 +64,7 @@ class ChatBridge:
 
     def allowed_player(self, player):
         return (self.config["enabled"] and self.config["rcon_enabled"]
-                and player in self.config["owner_names"] and bool(self.targets()))
+                and bool(self.targets()))
 
     def should_reply(self, text):
         if any(k.casefold() in text.casefold() for k in self.config["wake_keywords"] if k):
@@ -89,9 +89,8 @@ class ChatBridge:
         if not self.config["enabled"] or not self.config["rcon_enabled"]:
             return False
         # Every player line is observed so the session context follows the chat;
-        # only an owner line that passes the wake check may call the AI.
-        trigger = (player in self.config["owner_names"] and bool(self.targets())
-                   and self.should_reply(text))
+        # Any player passing the wake/probability check may call the AI.
+        trigger = self.allowed_player(player) and self.should_reply(text)
         if not trigger and self.observe is None:
             return False
         try:

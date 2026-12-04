@@ -100,8 +100,28 @@ async def inject(ctx, config, player, text, flush=True, *, monitor_id=None):
     next wake-up without calling the AI every line.
     """
     event = build_event(ctx, config, player, text, monitor_id=monitor_id)
+    # Batching preserves this session verbatim; it does not resolve routing.
+    event.session = await ctx.session_mgr.resolve_session(SID)
     buffer = ctx.get_buffer(SID)
     async with buffer.lock:
+        def is_log(item):
+            return (getattr(item.message, "extra", None) or {}).get("mc_monitor_id") == "log"
+
+        if monitor_id == "log":
+            # Across all POSTs, logs occupy at most eight slots. Evict only logs;
+            # a full player/alert buffer rejects new context instead of losing chat.
+            logs = [item for item in buffer.buffer if is_log(item)]
+            if len(logs) >= 8:
+                buffer.buffer.remove(logs[0])
+            if buffer.get_length() >= 50:
+                logs = [item for item in buffer.buffer if is_log(item)]
+                if not logs:
+                    return False
+                buffer.buffer.remove(logs[0])
+        elif buffer.get_length() >= 50:
+            logs = [item for item in buffer.buffer if is_log(item)]
+            if logs:
+                buffer.buffer.remove(logs[0])
         buffer.add(event)
         if buffer.get_length() > 50:
             buffer.pop(buffer.get_length() - 50)

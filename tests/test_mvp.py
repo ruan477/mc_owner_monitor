@@ -259,7 +259,10 @@ class HookTests(unittest.IsolatedAsyncioTestCase):
                 calls.append(kwargs)
             ctx = types.SimpleNamespace(get_plugin_data_dir=lambda: Path(temp) / "runtime", publish_notice=fake_notice)
             plugin = Main.MinecraftOwnerMonitor(ctx, {"log_path": str(source)})
-            await plugin.initialize()
+            from unittest.mock import AsyncMock
+            listener = types.SimpleNamespace(start=AsyncMock(), stop=AsyncMock())
+            with patch.object(Main, "PusherServer", return_value=listener):
+                await plugin.initialize()
             await asyncio.sleep(0)
             self.assertEqual(plugin.health, "")
             self.assertEqual(plugin.alerts.targets, [])
