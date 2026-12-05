@@ -2,7 +2,6 @@
   "plugin_id": "mc_owner_monitor",
   "display_name": "Minecraft 服务器日志观测",
   "version": "0.1.0",
-  "repo":"https://github.com/ruan477/mc_owner_monitor",      
   "author": "XOyayaei335OX, 纺希",
   "description": "增量读取 Minecraft 服务器日志：把在线、聊天、死亡、卡顿等动态做成限量快照并入 LLM 上下文，对严重故障发冷却告警，并让 AI 以普通会话的身份在游戏里回话（RCON tellraw）。",
   "core_version": ">=3.4.0",

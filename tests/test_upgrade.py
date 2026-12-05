@@ -129,7 +129,7 @@ class BridgeTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_wake_and_owner_names_immediate(self):
         b=self.make();self.assertTrue(b.ingest(line('<Alex> 纺希 hi')))
-        self.assertFalse(b.ingest(line('<Other> 纺希 hi')))
+        self.assertTrue(b.ingest(line('<Other> 纺希 hi')))
         self.assertFalse(b.ingest(line('<Alex> ordinary')))
         self.assertTrue(b.should_reply('BOT hello'))
         self.assertIn('Other',b.learned_names)

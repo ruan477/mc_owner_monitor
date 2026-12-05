@@ -19,15 +19,15 @@ C = importlib.import_module(PACKAGE + ".channel")
 
 class IdentityTests(unittest.TestCase):
     def test_explicit_rows(self):
-        cfg = {"player_identities": ["Steve=961855469", "  Alex =10001 ", "bad-row"], "default_identity": ""}
+        cfg = {"player_identities": ["Steve=1000000000", "  Alex =10001 ", "bad-row"], "default_identity": ""}
         mapping = S.identity_map(cfg)
-        self.assertEqual(mapping["steve"], "961855469")
+        self.assertEqual(mapping["steve"], "1000000000")
         self.assertEqual(mapping["alex"], "10001")
         self.assertNotIn("*", mapping)
 
     def test_star_fallback(self):
-        cfg = {"player_identities": ["*=961855469"], "default_identity": ""}
-        self.assertEqual(S.identity_for(cfg, "Anyone"), "961855469")
+        cfg = {"player_identities": ["*=1000000000"], "default_identity": ""}
+        self.assertEqual(S.identity_for(cfg, "Anyone"), "1000000000")
 
     def test_default_identity_beats_star(self):
         cfg = {"player_identities": ["*=1"], "default_identity": "2"}

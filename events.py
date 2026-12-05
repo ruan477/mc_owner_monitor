@@ -113,13 +113,17 @@ class EventStore:
             # Keep a short window of raw chat for context; bounded and sanitized at parse time.
             self.chats.append((event.at, event.subject[:80], event.summary[:200]))
             return None
+        if event.kind == "tick_recovered":
+            self.faults.pop(("tick_lag", event.subject), None)
+        if event.kind in ("server_started", "server_stopping", "server_stopped"):
+            self.faults.clear()
         if event.priority == 3:
             return None
         if event.kind == "recovered":
             self.faults.clear()
         aggregate = None
         for item in reversed(self.events):
-            if item.key == event.key and 0 <= (event.at - item.first).total_seconds() <= self.window:
+            if item.key == event.key and item.priority == event.priority and 0 <= (event.at - item.first).total_seconds() <= self.window:
                 aggregate = item
                 item.last = max(item.last, event.at)
                 item.count += 1
